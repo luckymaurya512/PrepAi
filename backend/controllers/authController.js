@@ -1,4 +1,5 @@
 const jwt = require('jsonwebtoken');
+const mongoose = require('mongoose');
 const User = require('../models/User');
 
 // Generate JWT token
@@ -11,6 +12,10 @@ const generateToken = (id) => {
 // @access  Public
 const registerUser = async (req, res) => {
   try {
+    if (mongoose.connection.readyState !== 1) {
+      return res.status(503).json({ message: 'Database connection is initializing or unavailable. Please check your network/MongoDB connection.' });
+    }
+
     const { name, email, password, profileImageUrl } = req.body;
 
     // Validation
@@ -40,8 +45,8 @@ const registerUser = async (req, res) => {
       token: generateToken(user._id),
     });
   } catch (error) {
-    console.error('Register error:', error.message);
-    res.status(500).json({ message: 'Server error during registration' });
+    console.error('Register error:', error);
+    res.status(500).json({ message: error.message || 'Server error during registration' });
   }
 };
 
@@ -50,6 +55,10 @@ const registerUser = async (req, res) => {
 // @access  Public
 const loginUser = async (req, res) => {
   try {
+    if (mongoose.connection.readyState !== 1) {
+      return res.status(503).json({ message: 'Database connection is initializing or unavailable. Please check your network/MongoDB connection.' });
+    }
+
     const { email, password } = req.body;
 
     if (!email || !password) {
@@ -69,8 +78,8 @@ const loginUser = async (req, res) => {
       token: generateToken(user._id),
     });
   } catch (error) {
-    console.error('Login error:', error.message);
-    res.status(500).json({ message: 'Server error during login' });
+    console.error('Login error:', error);
+    res.status(500).json({ message: error.message || 'Server error during login' });
   }
 };
 

@@ -78,6 +78,18 @@ const getFallbackQuestions = (role, experience, topicsToFocus) => {
     };
   }
 
+  // Tailored cybersecurity / security questions if role suggests it
+  if (role.toLowerCase().includes('cyber') || role.toLowerCase().includes('security')) {
+    defaultQuestions[0] = {
+      question: `Explain the core principles of Zero Trust Architecture (ZTA) and how you would implement them in an enterprise environment.`,
+      answer: `Zero Trust is a security model requiring continuous authentication, authorization, and validation for all users and devices regardless of network location.\n\n**Core Principles:**\n1. **Explicit Verification**: Always authenticate and authorize based on all available data points (identity, location, device health, service context).\n2. **Least Privilege Access**: Limit user access with Just-In-Time (JIT) and Just-Enough-Access (JEA) risk-based adaptive policies.\n3. **Assume Breach**: Minimize blast radius with micro-segmentation, end-to-end encryption, and real-time threat analytics.`
+    };
+    defaultQuestions[1] = {
+      question: `How do you conduct penetration testing and vulnerability assessments against OWASP Top 10 web vulnerabilities?`,
+      answer: `Security assessment methodologies follow structured phases:\n\n1. **Reconnaissance & Asset Discovery**: Mapping public endpoints, subdomains, open ports, and tech stacks.\n2. **Vulnerability Scanning & Exploitation**: Testing for SQL/NoSQL Injection, Cross-Site Scripting (XSS), Broken Access Control, and SSRF.\n3. **Authentication & Session Security**: Analyzing JWT security, session fixation, entropy, and MFA enforcement.\n4. **Remediation & Risk Analysis**: Scoring findings using CVSS, providing proof-of-concept exploits, and guiding patch deployment.`
+    };
+  }
+
   return defaultQuestions;
 };
 

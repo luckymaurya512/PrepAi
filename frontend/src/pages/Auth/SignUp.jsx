@@ -54,7 +54,13 @@ const SignUp = () => {
       toast.success('Welcome aboard! Account created.');
       navigate('/dashboard');
     } catch (err) {
-      toast.error(err.response?.data?.message || 'Registration failed. Please try again.');
+      const errorMsg =
+        err.response?.data?.message ||
+        (err.code === 'ERR_NETWORK' || err.message === 'Network Error'
+          ? 'Cannot connect to server. Please ensure the backend server is running.'
+          : err.message) ||
+        'Registration failed. Please try again.';
+      toast.error(errorMsg);
     } finally {
       setLoading(false);
     }

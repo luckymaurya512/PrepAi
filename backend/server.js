@@ -15,12 +15,8 @@ connectDB();
 const app = express();
 
 // Middleware
-const clientOrigin = process.env.CLIENT_URL 
-  ? process.env.CLIENT_URL.replace(/\/$/, '') 
-  : 'http://localhost:5173';
-
 app.use(cors({
-  origin: clientOrigin,
+  origin: true,
   credentials: true,
 }));
 app.use(express.json({ limit: '10mb' }));
@@ -34,7 +30,12 @@ app.use('/api/ai', aiRoutes);
 
 // Health check
 app.get('/api/health', (req, res) => {
-  res.json({ status: 'OK', message: 'AI Interview Prep API is running' });
+  const mongoose = require('mongoose');
+  res.json({
+    status: 'OK',
+    dbConnected: mongoose.connection.readyState === 1,
+    message: 'AI Interview Prep API is running',
+  });
 });
 
 // 404 handler
@@ -51,6 +52,6 @@ app.use((err, req, res, next) => {
 });
 
 const PORT = process.env.PORT || 5000;
-app.listen(PORT, () => {
+app.listen(PORT, '0.0.0.0', () => {
   console.log(`🚀 Server running on http://localhost:${PORT}`);
 });
