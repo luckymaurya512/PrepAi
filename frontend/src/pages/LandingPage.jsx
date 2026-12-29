@@ -12,7 +12,8 @@ import {
 } from 'react-icons/hi';
 import { HOW_IT_WORKS } from '../utils/data';
 import { useUser } from '../context/userContext';
-import logo from '../assets/PrepAi_logo.png';
+import BrandLogo from '../components/BrandLogo';
+import ThemeToggle from '../components/ThemeToggle';
 
 const FEATURES = [
   {
@@ -63,7 +64,7 @@ const LandingPage = () => {
   const handleGetStarted = () => navigate(user ? '/dashboard' : '/signup');
 
   return (
-    <div style={{ minHeight: '100vh', background: 'var(--color-bg)', overflowX: 'hidden' }}>
+    <div style={{ minHeight: '100vh', overflowX: 'hidden' }}>
       {/* ─── Header ─────────────────────────────────────────────── */}
       <header
         style={{
@@ -87,25 +88,10 @@ const LandingPage = () => {
             justifyContent: 'space-between',
           }}
         >
-          <div style={{ display: 'flex', alignItems: 'center', gap: '0.55rem' }}>
-            <img
-              src={logo}
-              alt="PrepAI"
-              style={{ width: '26px', height: '26px', objectFit: 'contain', borderRadius: '6px' }}
-            />
-            <span
-              style={{
-                fontWeight: 600,
-                fontSize: '0.95rem',
-                letterSpacing: '-0.02em',
-                color: 'var(--color-text-primary)',
-              }}
-            >
-              PrepAI
-            </span>
-          </div>
+          <BrandLogo size={26} />
 
           <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'center' }}>
+            <ThemeToggle />
             {user ? (
               <button
                 onClick={() => navigate('/dashboard')}
@@ -383,7 +369,9 @@ const LandingPage = () => {
                     padding: '1.75rem',
                     borderRight: '1px solid var(--color-border)',
                     borderBottom: '1px solid var(--color-border)',
-                    background: 'var(--color-bg)',
+                    background: 'var(--color-bg-card)',
+                    backdropFilter: 'var(--glass-blur)',
+                    WebkitBackdropFilter: 'var(--glass-blur)',
                   }}
                 >
                   <div
@@ -552,10 +540,7 @@ const LandingPage = () => {
             gap: '0.75rem',
           }}
         >
-          <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-            <img src={logo} alt="PrepAI" style={{ width: '20px', height: '20px', objectFit: 'contain', borderRadius: '4px' }} />
-            <span style={{ fontWeight: 600, fontSize: '0.85rem', color: 'var(--color-text-primary)' }}>PrepAI</span>
-          </div>
+          <BrandLogo size={20} />
           <p style={{ fontSize: '0.78rem', color: 'var(--color-text-muted)' }}>
             Technical interview preparation · Powered by Google Gemini
           </p>

@@ -1,5 +1,5 @@
 import { useNavigate } from 'react-router-dom';
-import { HiArrowLeft, HiChip, HiDatabase } from 'react-icons/hi';
+import { HiArrowLeft } from 'react-icons/hi';
 import { getExperienceColor } from '../../../utils/helper';
 
 const RoleInfoHeader = ({ session }) => {
@@ -39,44 +39,22 @@ const RoleInfoHeader = ({ session }) => {
       </button>
 
       {/* Title & Meta */}
-      <div
-        style={{
-          display: 'flex',
-          justifyContent: 'space-between',
-          alignItems: 'flex-start',
-          gap: '1rem',
-          flexWrap: 'wrap',
-        }}
-      >
-        <div>
-          <h1
-            style={{
-              fontSize: '1.65rem',
-              fontWeight: 600,
-              letterSpacing: '-0.03em',
-              color: 'var(--color-text-primary)',
-              lineHeight: 1.2,
-            }}
-          >
-            {session.role}
-          </h1>
-          {session.description && (
-            <p style={{ fontSize: '0.875rem', color: 'var(--color-text-muted)', marginTop: '0.35rem' }}>
-              {session.description}
-            </p>
-          )}
-        </div>
-
-        {session.isAIGenerated ? (
-          <span className="badge badge-success">
-            <HiChip size={12} />
-            AI generated
-          </span>
-        ) : (
-          <span className="badge badge-warning">
-            <HiDatabase size={12} />
-            System fallback
-          </span>
+      <div>
+        <h1
+          style={{
+            fontSize: '1.65rem',
+            fontWeight: 600,
+            letterSpacing: '-0.03em',
+            color: 'var(--color-text-primary)',
+            lineHeight: 1.2,
+          }}
+        >
+          {session.role}
+        </h1>
+        {session.description && (
+          <p style={{ fontSize: '0.875rem', color: 'var(--color-text-muted)', marginTop: '0.35rem' }}>
+            {session.description}
+          </p>
         )}
       </div>
 

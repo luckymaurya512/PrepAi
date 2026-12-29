@@ -1,28 +1,15 @@
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { HiLogout, HiChevronDown, HiSun, HiMoon } from 'react-icons/hi';
+import { HiLogout, HiChevronDown } from 'react-icons/hi';
 import { useUser } from '../../context/userContext';
 import { getInitials } from '../../utils/helper';
-import logo from '../../assets/PrepAi_logo.png';
+import BrandLogo from '../BrandLogo';
+import ThemeToggle from '../ThemeToggle';
 
 const Navbar = () => {
   const { user, logout } = useUser();
   const navigate = useNavigate();
   const [menuOpen, setMenuOpen] = useState(false);
-  const [theme, setTheme] = useState(localStorage.getItem('theme') || 'dark');
-
-  useEffect(() => {
-    const savedTheme = localStorage.getItem('theme') || 'dark';
-    setTheme(savedTheme);
-    document.documentElement.classList.toggle('light', savedTheme === 'light');
-  }, []);
-
-  const toggleTheme = () => {
-    const next = theme === 'dark' ? 'light' : 'dark';
-    setTheme(next);
-    localStorage.setItem('theme', next);
-    document.documentElement.classList.toggle('light', next === 'light');
-  };
 
   const handleLogout = () => {
     setMenuOpen(false);
@@ -62,59 +49,15 @@ const Navbar = () => {
             cursor: 'pointer',
             display: 'flex',
             alignItems: 'center',
-            gap: '0.55rem',
             padding: 0,
           }}
         >
-          <img
-            src={logo}
-            alt="PrepAI"
-            style={{ width: '26px', height: '26px', objectFit: 'contain', borderRadius: '6px' }}
-          />
-          <span
-            style={{
-              fontWeight: 600,
-              fontSize: '0.95rem',
-              letterSpacing: '-0.02em',
-              color: 'var(--color-text-primary)',
-            }}
-          >
-            PrepAI
-          </span>
+          <BrandLogo size={26} />
         </button>
 
         {/* Actions */}
         <div style={{ display: 'flex', alignItems: 'center', gap: '0.625rem' }}>
-          <button
-            onClick={toggleTheme}
-            style={{
-              background: 'transparent',
-              border: '1px solid var(--color-border)',
-              borderRadius: 'var(--radius-md)',
-              width: '34px',
-              height: '34px',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              cursor: 'pointer',
-              color: 'var(--color-text-secondary)',
-              transition: 'border-color var(--transition-fast), color var(--transition-fast), background-color var(--transition-fast)',
-            }}
-            onMouseEnter={(e) => {
-              e.currentTarget.style.borderColor = 'var(--color-border-hover)';
-              e.currentTarget.style.color = 'var(--color-text-primary)';
-              e.currentTarget.style.background = 'var(--color-bg-hover)';
-            }}
-            onMouseLeave={(e) => {
-              e.currentTarget.style.borderColor = 'var(--color-border)';
-              e.currentTarget.style.color = 'var(--color-text-secondary)';
-              e.currentTarget.style.background = 'transparent';
-            }}
-            aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
-            title={theme === 'dark' ? 'Light mode' : 'Dark mode'}
-          >
-            {theme === 'dark' ? <HiSun size={16} /> : <HiMoon size={16} />}
-          </button>
+          <ThemeToggle />
 
           {user && (
             <div style={{ position: 'relative' }}>

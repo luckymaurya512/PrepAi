@@ -7,7 +7,8 @@ import axiosInstance from '../../utils/axiosInstance';
 import { API_PATHS } from '../../utils/apiPaths';
 import { validateEmail } from '../../utils/helper';
 import { useUser } from '../../context/userContext';
-import logo from '../../assets/PrepAi_logo.png';
+import BrandLogo from '../../components/BrandLogo';
+import ThemeToggle from '../../components/ThemeToggle';
 
 const Login = () => {
   const { login } = useUser();
@@ -66,11 +67,13 @@ const Login = () => {
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
-        background: 'var(--color-bg)',
         padding: '2rem 1rem',
         position: 'relative',
       }}
     >
+      <div style={{ position: 'absolute', top: '1.25rem', right: '1.25rem', zIndex: 10 }}>
+        <ThemeToggle />
+      </div>
       <div
         className="bg-grid"
         style={{ position: 'absolute', inset: 0, opacity: 0.4, pointerEvents: 'none' }}
@@ -95,11 +98,8 @@ const Login = () => {
         style={{ width: '100%', maxWidth: '390px', padding: '2rem', position: 'relative' }}
       >
         <div style={{ marginBottom: '1.75rem' }}>
-          <Link to="/" style={{ display: 'inline-flex', alignItems: 'center', gap: '0.5rem', textDecoration: 'none', marginBottom: '1.25rem' }}>
-            <img src={logo} alt="PrepAI" style={{ width: '26px', height: '26px', objectFit: 'contain', borderRadius: '6px' }} />
-            <span style={{ fontWeight: 600, fontSize: '0.92rem', color: 'var(--color-text-primary)', letterSpacing: '-0.02em' }}>
-              PrepAI
-            </span>
+          <Link to="/" style={{ display: 'inline-flex', textDecoration: 'none', marginBottom: '1.25rem' }}>
+            <BrandLogo size={26} />
           </Link>
           <h1
             style={{
