@@ -136,16 +136,13 @@ const Navbar = () => {
                     onClick={() => setMenuOpen(false)}
                   />
                   <div
+                    className="modal-surface"
                     style={{
                       position: 'absolute',
                       right: 0,
                       top: 'calc(100% + 0.45rem)',
                       minWidth: '210px',
-                      background: 'var(--color-bg-card)',
-                      border: '1px solid var(--color-border-hover)',
-                      borderRadius: 'var(--radius-lg)',
                       overflow: 'hidden',
-                      boxShadow: 'var(--shadow-dropdown)',
                       zIndex: 100,
                     }}
                   >

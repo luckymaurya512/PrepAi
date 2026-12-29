@@ -19,6 +19,8 @@
   --color-bg-card-glass: rgba(18, 22, 26, 0.44);
   --color-bg-elevated: rgba(255, 255, 255, 0.08);
   --color-bg-header: rgba(10, 14, 18, 0.48);
+  --color-bg-modal: rgba(14, 18, 22, 0.94);
+  --color-bg-overlay: rgba(4, 6, 8, 0.72);
   --color-bg-input: rgba(255, 255, 255, 0.06);
   --color-bg-hover: rgba(255, 255, 255, 0.09);
 
@@ -80,6 +82,8 @@
   --color-bg-card-glass: rgba(255, 255, 255, 0.44);
   --color-bg-elevated: rgba(255, 255, 255, 0.62);
   --color-bg-header: rgba(255, 255, 255, 0.46);
+  --color-bg-modal: rgba(255, 255, 255, 0.95);
+  --color-bg-overlay: rgba(15, 23, 42, 0.32);
   --color-bg-input: rgba(255, 255, 255, 0.56);
   --color-bg-hover: rgba(9, 9, 11, 0.055);
 
@@ -356,13 +360,23 @@ code, pre, .font-mono {
   border-radius: var(--radius-sm);
 }
 
+/* ─── High-Opacity Frosted Surface for Modals & Dropdowns ────────── */
+.modal-surface {
+  background: var(--color-bg-modal);
+  backdrop-filter: blur(28px) saturate(160%);
+  -webkit-backdrop-filter: blur(28px) saturate(160%);
+  border: 1px solid var(--color-border-hover);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--glass-highlight), var(--shadow-dropdown);
+}
+
 /* ─── Modal Overlay ──────────────────────────────────────────────── */
 .modal-overlay {
   position: fixed;
   inset: 0;
-  background: rgba(0, 0, 0, 0.55);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
+  background: var(--color-bg-overlay);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
   z-index: 50;
   display: flex;
   align-items: center;

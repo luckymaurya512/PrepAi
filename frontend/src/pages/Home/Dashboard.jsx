@@ -303,14 +303,13 @@ const Dashboard = () => {
               animate={{ scale: 1, opacity: 1, y: 0 }}
               exit={{ scale: 0.97, opacity: 0, y: 8 }}
               transition={{ duration: 0.18, ease: [0.2, 0, 0, 1] }}
-              className="surface-card"
+              className="modal-surface"
               style={{
                 width: '100%',
                 maxWidth: '500px',
                 padding: '1.5rem',
                 maxHeight: '90vh',
                 overflowY: 'auto',
-                boxShadow: 'var(--shadow-dropdown)',
               }}
             >
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '1.25rem' }}>
@@ -547,8 +546,8 @@ const Dashboard = () => {
               animate={{ scale: 1, opacity: 1 }}
               exit={{ scale: 0.97, opacity: 0 }}
               transition={{ duration: 0.16 }}
-              className="surface-card"
-              style={{ width: '100%', maxWidth: '380px', padding: '1.5rem', boxShadow: 'var(--shadow-dropdown)' }}
+              className="modal-surface"
+              style={{ width: '100%', maxWidth: '380px', padding: '1.5rem' }}
             >
               <div
                 style={{
