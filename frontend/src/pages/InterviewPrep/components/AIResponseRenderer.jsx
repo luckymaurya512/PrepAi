@@ -1,7 +1,7 @@
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import { Prism as SyntaxHighlighter } from 'react-syntax-highlighter';
-import { oneDark } from 'react-syntax-highlighter/dist/esm/styles/prism';
+import { vscDarkPlus } from 'react-syntax-highlighter/dist/esm/styles/prism';
 
 const AIResponseRenderer = ({ content }) => {
   if (!content) return null;
@@ -11,18 +11,20 @@ const AIResponseRenderer = ({ content }) => {
       <ReactMarkdown
         remarkPlugins={[remarkGfm]}
         components={{
-          code({ node, inline, className, children, ...props }) {
+          code({ inline, className, children, ...props }) {
             const match = /language-(\w+)/.exec(className || '');
             return !inline && match ? (
               <SyntaxHighlighter
-                style={oneDark}
+                style={vscDarkPlus}
                 language={match[1]}
                 PreTag="div"
                 customStyle={{
                   margin: '0.75rem 0',
                   borderRadius: 'var(--radius-md)',
                   border: '1px solid var(--color-border)',
-                  fontSize: '0.85rem',
+                  background: '#0d0d10',
+                  fontSize: '0.82rem',
+                  fontFamily: 'var(--font-mono)',
                 }}
                 {...props}
               >
@@ -34,7 +36,6 @@ const AIResponseRenderer = ({ content }) => {
               </code>
             );
           },
-          // Custom table rendering
           table({ children }) {
             return (
               <div style={{ overflowX: 'auto', margin: '0.75rem 0' }}>
@@ -42,7 +43,7 @@ const AIResponseRenderer = ({ content }) => {
                   style={{
                     width: '100%',
                     borderCollapse: 'collapse',
-                    fontSize: '0.85rem',
+                    fontSize: '0.83rem',
                     color: 'var(--color-text-secondary)',
                   }}
                 >
@@ -56,11 +57,11 @@ const AIResponseRenderer = ({ content }) => {
               <th
                 style={{
                   padding: '0.5rem 0.75rem',
-                  background: 'rgba(99,102,241,0.1)',
+                  background: 'var(--color-bg-elevated)',
                   border: '1px solid var(--color-border)',
                   textAlign: 'left',
                   fontWeight: 600,
-                  color: 'var(--color-primary-light)',
+                  color: 'var(--color-text-primary)',
                 }}
               >
                 {children}

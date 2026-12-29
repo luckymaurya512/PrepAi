@@ -1,12 +1,11 @@
 import { useState, useEffect, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import toast, { Toaster } from 'react-hot-toast';
-import { HiPlus, HiX } from 'react-icons/hi';
+import { HiPlus, HiX, HiCollection, HiBookmark, HiChip, HiTrash } from 'react-icons/hi';
 import DashboardLayout from '../../components/Layouts/DashboardLayout';
 import SessionCard from '../../components/Cards/SessionCard';
 import SummaryCard from '../../components/Cards/SummaryCard';
 import SkeletonLoader from '../../components/Loader/SkeletonLoader';
-import SpinnerLoader from '../../components/Loader/SpinnerLoader';
 import axiosInstance from '../../utils/axiosInstance';
 import { API_PATHS } from '../../utils/apiPaths';
 import { TECH_ROLES, EXPERIENCE_LEVELS } from '../../utils/data';
@@ -40,7 +39,7 @@ const Dashboard = () => {
     try {
       const { data } = await axiosInstance.get(`${API_PATHS.SESSIONS.BASE}?page=${pageNum}&limit=6`);
       const newSessions = data.sessions || [];
-      setSessions((prev) => append ? [...prev, ...newSessions] : newSessions);
+      setSessions((prev) => (append ? [...prev, ...newSessions] : newSessions));
       setHasMore(data.hasMore);
       setTotalSessions(data.totalSessions);
       setPage(pageNum);
@@ -86,7 +85,7 @@ const Dashboard = () => {
       setTotalSessions((n) => n + 1);
       setForm(INITIAL_FORM);
       setShowModal(false);
-      toast.success('Session created! AI questions are ready 🎉');
+      toast.success('Session created.');
     } catch (err) {
       toast.error(err.response?.data?.message || 'Failed to create session');
     } finally {
@@ -116,95 +115,136 @@ const Dashboard = () => {
     (sum, s) => sum + (s.questions?.filter((q) => q.isPinned).length || 0),
     0
   );
+  const questionsTotal = sessions.reduce((s, sess) => s + (sess.questions?.length || 0), 0);
 
   return (
     <DashboardLayout>
-      <Toaster position="top-right" toastOptions={{ style: { background: '#16162a', color: '#f0f0ff', border: '1px solid rgba(99,102,241,0.2)' } }} />
+      <Toaster
+        position="top-right"
+        toastOptions={{
+          style: {
+            background: 'var(--color-toast-bg)',
+            color: 'var(--color-toast-text)',
+            border: '1px solid var(--color-border)',
+            fontSize: '0.85rem',
+          },
+        }}
+      />
 
-      {/* Page header */}
+      {/* Page Header */}
       <div
         style={{
           display: 'flex',
           justifyContent: 'space-between',
-          alignItems: 'flex-start',
-          marginBottom: '2rem',
+          alignItems: 'flex-end',
+          marginBottom: '1.75rem',
           flexWrap: 'wrap',
           gap: '1rem',
         }}
       >
         <div>
-          <h1 style={{ fontSize: '1.75rem', fontWeight: 800, color: 'var(--color-text-primary)', marginBottom: '0.25rem' }}>
-            My Sessions
+          <h1
+            style={{
+              fontSize: '1.5rem',
+              fontWeight: 600,
+              letterSpacing: '-0.03em',
+              color: 'var(--color-text-primary)',
+              marginBottom: '0.2rem',
+            }}
+          >
+            Sessions
           </h1>
-          <p style={{ color: 'var(--color-text-muted)', fontSize: '0.9rem' }}>
-            Welcome back, <span style={{ color: 'var(--color-primary-light)', fontWeight: 600 }}>{user?.name?.split(' ')[0]}</span>! Ready to prep?
+          <p style={{ color: 'var(--color-text-muted)', fontSize: '0.85rem' }}>
+            Welcome back, {user?.name?.split(' ')[0] || 'there'}. Manage your interview prep workspaces.
           </p>
         </div>
+
         <button
           onClick={() => setShowModal(true)}
           className="btn-primary"
-          style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', padding: '0.625rem 1.25rem' }}
           id="create-session-btn"
         >
-          <HiPlus size={18} />
-          New Session
+          <HiPlus size={16} />
+          New session
         </button>
       </div>
 
-      {/* Summary cards */}
+      {/* Metric Row */}
       <div
         style={{
           display: 'grid',
           gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))',
-          gap: '1rem',
+          gap: '0.875rem',
           marginBottom: '2rem',
         }}
       >
         <SummaryCard
-          icon="📋"
-          title="Total Sessions"
+          icon={<HiCollection size={16} />}
+          title="Total sessions"
           value={totalSessions}
-          subtitle="Interview prep sessions"
-          color="var(--color-primary)"
+          subtitle="Active workspaces"
         />
         <SummaryCard
-          icon="📌"
-          title="Pinned Questions"
+          icon={<HiBookmark size={16} />}
+          title="Pinned questions"
           value={pinnedTotal}
-          subtitle="Questions saved for review"
-          color="var(--color-warning)"
+          subtitle="Bookmarked for review"
         />
         <SummaryCard
-          icon="🤖"
-          title="AI Questions"
-          value={sessions.reduce((s, sess) => s + (sess.questions?.length || 0), 0)}
-          subtitle="Generated across all sessions"
-          color="var(--color-accent)"
+          icon={<HiChip size={16} />}
+          title="Generated questions"
+          value={questionsTotal}
+          subtitle="Across loaded sessions"
         />
       </div>
 
-      {/* Sessions grid */}
+      {/* Sessions Grid */}
       {loading ? (
         <SkeletonLoader count={6} />
       ) : sessions.length === 0 ? (
         <div
-          className="glass-card"
-          style={{ padding: '4rem', textAlign: 'center' }}
+          className="surface-card"
+          style={{
+            padding: '4rem 1.5rem',
+            textAlign: 'center',
+            display: 'flex',
+            flexDirection: 'column',
+            alignItems: 'center',
+          }}
         >
-          <div style={{ fontSize: '3rem', marginBottom: '1rem' }}>🚀</div>
-          <h3 style={{ fontSize: '1.25rem', fontWeight: 700, color: 'var(--color-text-primary)', marginBottom: '0.5rem' }}>
+          <div
+            style={{
+              width: '40px',
+              height: '40px',
+              borderRadius: 'var(--radius-md)',
+              border: '1px solid var(--color-border)',
+              background: 'var(--color-bg-elevated)',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              color: 'var(--color-text-muted)',
+              marginBottom: '1rem',
+            }}
+          >
+            <HiCollection size={18} />
+          </div>
+          <h3
+            style={{
+              fontSize: '1rem',
+              fontWeight: 600,
+              letterSpacing: '-0.015em',
+              color: 'var(--color-text-primary)',
+              marginBottom: '0.35rem',
+            }}
+          >
             No sessions yet
           </h3>
-          <p style={{ color: 'var(--color-text-muted)', marginBottom: '1.5rem', fontSize: '0.9rem' }}>
-            Create your first interview session and let AI generate questions for you.
+          <p style={{ color: 'var(--color-text-muted)', marginBottom: '1.25rem', fontSize: '0.85rem', maxWidth: '340px' }}>
+            Create your first session and generate tailored technical interview questions.
           </p>
-          <button
-            onClick={() => setShowModal(true)}
-            className="btn-primary"
-            style={{ display: 'inline-flex', alignItems: 'center', gap: '0.5rem' }}
-          >
-            <HiPlus size={18} />
-            Create First Session
+          <button onClick={() => setShowModal(true)} className="btn-primary">
+            <HiPlus size={16} />
+            Create first session
           </button>
         </div>
       ) : (
@@ -213,8 +253,8 @@ const Dashboard = () => {
             style={{
               display: 'grid',
               gridTemplateColumns: 'repeat(auto-fill, minmax(320px, 1fr))',
-              gap: '1.25rem',
-              marginBottom: '1.5rem',
+              gap: '0.875rem',
+              marginBottom: '1.75rem',
             }}
           >
             {sessions.map((session) => (
@@ -223,20 +263,24 @@ const Dashboard = () => {
           </div>
 
           {hasMore && (
-            <div style={{ textAlign: 'center', paddingTop: '0.5rem' }}>
-              <button
-                onClick={handleLoadMore}
-                disabled={loadingMore}
-                className="btn-ghost"
-                style={{ display: 'inline-flex', alignItems: 'center', gap: '0.5rem' }}
-              >
+            <div style={{ textAlign: 'center', paddingTop: '0.25rem' }}>
+              <button onClick={handleLoadMore} disabled={loadingMore} className="btn-ghost">
                 {loadingMore ? (
                   <>
-                    <div style={{ width: '14px', height: '14px', border: '2px solid rgba(99,102,241,0.3)', borderTop: '2px solid var(--color-primary)', borderRadius: '50%', animation: 'spin 0.8s linear infinite' }} />
+                    <div
+                      style={{
+                        width: '13px',
+                        height: '13px',
+                        border: '2px solid var(--color-border)',
+                        borderTop: '2px solid var(--color-text-primary)',
+                        borderRadius: '50%',
+                        animation: 'spin 0.7s linear infinite',
+                      }}
+                    />
                     Loading...
                   </>
                 ) : (
-                  'Load More Sessions'
+                  'Load more sessions'
                 )}
               </button>
             </div>
@@ -255,36 +299,64 @@ const Dashboard = () => {
             onClick={(e) => e.target === e.currentTarget && !creating && setShowModal(false)}
           >
             <motion.div
-              initial={{ scale: 0.92, opacity: 0, y: 20 }}
+              initial={{ scale: 0.97, opacity: 0, y: 8 }}
               animate={{ scale: 1, opacity: 1, y: 0 }}
-              exit={{ scale: 0.92, opacity: 0, y: 20 }}
-              transition={{ duration: 0.25 }}
-              className="glass-card"
-              style={{ width: '100%', maxWidth: '520px', padding: '2rem', maxHeight: '90vh', overflowY: 'auto' }}
+              exit={{ scale: 0.97, opacity: 0, y: 8 }}
+              transition={{ duration: 0.18, ease: [0.2, 0, 0, 1] }}
+              className="surface-card"
+              style={{
+                width: '100%',
+                maxWidth: '500px',
+                padding: '1.5rem',
+                maxHeight: '90vh',
+                overflowY: 'auto',
+                boxShadow: 'var(--shadow-dropdown)',
+              }}
             >
-              {/* Modal header */}
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.5rem' }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '1.25rem' }}>
                 <div>
-                  <h2 style={{ fontSize: '1.25rem', fontWeight: 800, color: 'var(--color-text-primary)' }}>
-                    New Interview Session
+                  <h2
+                    style={{
+                      fontSize: '1.05rem',
+                      fontWeight: 600,
+                      letterSpacing: '-0.02em',
+                      color: 'var(--color-text-primary)',
+                    }}
+                  >
+                    New interview session
                   </h2>
-                  <p style={{ fontSize: '0.82rem', color: 'var(--color-text-muted)', marginTop: '0.25rem' }}>
-                    AI will generate 10 tailored questions
+                  <p style={{ fontSize: '0.8rem', color: 'var(--color-text-muted)', marginTop: '0.2rem' }}>
+                    Generates 10 tailored questions for your target role.
                   </p>
                 </div>
                 <button
                   onClick={() => !creating && setShowModal(false)}
-                  style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--color-text-muted)', padding: '0.25rem' }}
+                  style={{
+                    background: 'none',
+                    border: 'none',
+                    cursor: 'pointer',
+                    color: 'var(--color-text-muted)',
+                    padding: '0.25rem',
+                    display: 'flex',
+                  }}
+                  aria-label="Close modal"
                 >
-                  <HiX size={22} />
+                  <HiX size={18} />
                 </button>
               </div>
 
-              <form onSubmit={handleCreateSession} style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
-                {/* Role select */}
+              <form onSubmit={handleCreateSession} style={{ display: 'flex', flexDirection: 'column', gap: '1.1rem' }}>
                 <div>
-                  <label style={{ fontSize: '0.85rem', fontWeight: 500, color: 'var(--color-text-secondary)', display: 'block', marginBottom: '0.375rem' }}>
-                    Target Role <span style={{ color: 'var(--color-danger)' }}>*</span>
+                  <label
+                    style={{
+                      fontSize: '0.8125rem',
+                      fontWeight: 500,
+                      color: 'var(--color-text-secondary)',
+                      display: 'block',
+                      marginBottom: '0.375rem',
+                    }}
+                  >
+                    Target role <span style={{ color: 'var(--color-danger)' }}>*</span>
                   </label>
                   <select
                     name="role"
@@ -292,26 +364,34 @@ const Dashboard = () => {
                     onChange={handleFormChange}
                     className="input-field"
                     required
-                    style={{ 
-                      appearance: 'none', 
-                      cursor: 'pointer',
-                      background: 'var(--color-bg-input)',
-                      color: 'var(--color-text-primary)'
-                    }}
+                    style={{ cursor: 'pointer' }}
                   >
-                    <option value="" disabled style={{ color: 'var(--color-text-muted)', background: 'var(--color-bg-card)' }}>Select a role...</option>
+                    <option value="" disabled style={{ background: 'var(--color-bg-card)', color: 'var(--color-text-muted)' }}>
+                      Select a role...
+                    </option>
                     {TECH_ROLES.map((r) => (
-                      <option key={r} value={r} style={{ color: 'var(--color-text-primary)', background: 'var(--color-bg-card)' }}>{r}</option>
+                      <option key={r} value={r} style={{ background: 'var(--color-bg-card)', color: 'var(--color-text-primary)' }}>
+                        {r}
+                      </option>
                     ))}
-                    <option value="custom" style={{ color: 'var(--color-text-primary)', background: 'var(--color-bg-card)' }}>Custom Role...</option>
+                    <option value="custom" style={{ background: 'var(--color-bg-card)', color: 'var(--color-text-primary)' }}>
+                      Custom role...
+                    </option>
                   </select>
                 </div>
 
-                {/* Custom role input */}
                 {form.role === 'custom' && (
                   <div>
-                    <label style={{ fontSize: '0.85rem', fontWeight: 500, color: 'var(--color-text-secondary)', display: 'block', marginBottom: '0.375rem' }}>
-                      Custom Role Name <span style={{ color: 'var(--color-danger)' }}>*</span>
+                    <label
+                      style={{
+                        fontSize: '0.8125rem',
+                        fontWeight: 500,
+                        color: 'var(--color-text-secondary)',
+                        display: 'block',
+                        marginBottom: '0.375rem',
+                      }}
+                    >
+                      Custom role name <span style={{ color: 'var(--color-danger)' }}>*</span>
                     </label>
                     <input
                       name="customRole"
@@ -325,41 +405,61 @@ const Dashboard = () => {
                   </div>
                 )}
 
-                {/* Experience level */}
                 <div>
-                  <label style={{ fontSize: '0.85rem', fontWeight: 500, color: 'var(--color-text-secondary)', display: 'block', marginBottom: '0.375rem' }}>
-                    Experience Level <span style={{ color: 'var(--color-danger)' }}>*</span>
+                  <label
+                    style={{
+                      fontSize: '0.8125rem',
+                      fontWeight: 500,
+                      color: 'var(--color-text-secondary)',
+                      display: 'block',
+                      marginBottom: '0.45rem',
+                    }}
+                  >
+                    Experience level <span style={{ color: 'var(--color-danger)' }}>*</span>
                   </label>
-                  <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
-                    {EXPERIENCE_LEVELS.map((level) => (
-                      <button
-                        key={level}
-                        type="button"
-                        onClick={() => setForm((prev) => ({ ...prev, experience: level }))}
-                        style={{
-                          padding: '0.375rem 0.875rem',
-                          borderRadius: '999px',
-                          border: '1px solid',
-                          borderColor: form.experience === level ? 'var(--color-primary)' : 'var(--color-border)',
-                          background: form.experience === level ? 'rgba(99,102,241,0.15)' : 'transparent',
-                          color: form.experience === level ? 'var(--color-primary-light)' : 'var(--color-text-muted)',
-                          fontSize: '0.8rem',
-                          fontWeight: 500,
-                          cursor: 'pointer',
-                          fontFamily: 'Inter, sans-serif',
-                          transition: 'all var(--transition-fast)',
-                        }}
-                      >
-                        {level}
-                      </button>
-                    ))}
+                  <div style={{ display: 'flex', gap: '0.4rem', flexWrap: 'wrap' }}>
+                    {EXPERIENCE_LEVELS.map((level) => {
+                      const active = form.experience === level;
+                      return (
+                        <button
+                          key={level}
+                          type="button"
+                          onClick={() => setForm((prev) => ({ ...prev, experience: level }))}
+                          style={{
+                            padding: '0.35rem 0.75rem',
+                            borderRadius: '6px',
+                            border: '1px solid',
+                            borderColor: active ? 'var(--color-btn-bg)' : 'var(--color-border)',
+                            background: active ? 'var(--color-btn-bg)' : 'transparent',
+                            color: active ? 'var(--color-btn-text)' : 'var(--color-text-secondary)',
+                            fontSize: '0.78rem',
+                            fontWeight: 500,
+                            cursor: 'pointer',
+                            fontFamily: 'var(--font-sans)',
+                            transition: 'all var(--transition-fast)',
+                          }}
+                        >
+                          {level}
+                        </button>
+                      );
+                    })}
                   </div>
                 </div>
 
-                {/* Topics */}
                 <div>
-                  <label style={{ fontSize: '0.85rem', fontWeight: 500, color: 'var(--color-text-secondary)', display: 'block', marginBottom: '0.375rem' }}>
-                    Topics to Focus <span style={{ fontSize: '0.75rem', fontWeight: 400, color: 'var(--color-text-muted)' }}>(optional, comma-separated)</span>
+                  <label
+                    style={{
+                      fontSize: '0.8125rem',
+                      fontWeight: 500,
+                      color: 'var(--color-text-secondary)',
+                      display: 'block',
+                      marginBottom: '0.375rem',
+                    }}
+                  >
+                    Focus topics{' '}
+                    <span style={{ fontSize: '0.74rem', fontWeight: 400, color: 'var(--color-text-muted)' }}>
+                      (optional, comma-separated)
+                    </span>
                   </label>
                   <input
                     name="topicsToFocus"
@@ -371,53 +471,58 @@ const Dashboard = () => {
                   />
                 </div>
 
-                {/* Description */}
                 <div>
-                  <label style={{ fontSize: '0.85rem', fontWeight: 500, color: 'var(--color-text-secondary)', display: 'block', marginBottom: '0.375rem' }}>
-                    Session Notes <span style={{ fontSize: '0.75rem', fontWeight: 400, color: 'var(--color-text-muted)' }}>(optional)</span>
+                  <label
+                    style={{
+                      fontSize: '0.8125rem',
+                      fontWeight: 500,
+                      color: 'var(--color-text-secondary)',
+                      display: 'block',
+                      marginBottom: '0.375rem',
+                    }}
+                  >
+                    Notes{' '}
+                    <span style={{ fontSize: '0.74rem', fontWeight: 400, color: 'var(--color-text-muted)' }}>
+                      (optional)
+                    </span>
                   </label>
                   <textarea
                     name="description"
                     value={form.description}
                     onChange={handleFormChange}
-                    placeholder="e.g. Interview at Acme Corp for senior position"
+                    placeholder="e.g. Final technical round at Acme Corp"
                     className="input-field"
                     rows={3}
-                    style={{ resize: 'vertical', minHeight: '80px', lineHeight: 1.6 }}
+                    style={{ resize: 'vertical', minHeight: '76px', lineHeight: 1.55 }}
                   />
                 </div>
 
-                <div style={{ display: 'flex', gap: '0.75rem', marginTop: '0.25rem' }}>
+                <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '0.5rem', marginTop: '0.35rem', paddingTop: '1rem', borderTop: '1px solid var(--color-border)' }}>
                   <button
                     type="button"
                     onClick={() => !creating && setShowModal(false)}
                     className="btn-ghost"
-                    style={{ flex: 1 }}
                     disabled={creating}
                   >
                     Cancel
                   </button>
-                  <button
-                    type="submit"
-                    className="btn-primary"
-                    style={{
-                      flex: 2,
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                      gap: '0.5rem',
-                      opacity: creating ? 0.7 : 1,
-                      cursor: creating ? 'not-allowed' : 'pointer',
-                    }}
-                    disabled={creating}
-                  >
+                  <button type="submit" className="btn-primary" disabled={creating}>
                     {creating ? (
                       <>
-                        <div style={{ width: '14px', height: '14px', border: '2px solid rgba(255,255,255,0.3)', borderTop: '2px solid white', borderRadius: '50%', animation: 'spin 0.8s linear infinite' }} />
-                        Generating Questions...
+                        <div
+                          style={{
+                            width: '13px',
+                            height: '13px',
+                            border: '2px solid rgba(128,128,128,0.35)',
+                            borderTop: '2px solid currentColor',
+                            borderRadius: '50%',
+                            animation: 'spin 0.7s linear infinite',
+                          }}
+                        />
+                        Generating...
                       </>
                     ) : (
-                      '🤖 Create & Generate'
+                      'Create session'
                     )}
                   </button>
                 </div>
@@ -435,35 +540,58 @@ const Dashboard = () => {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
+            onClick={(e) => e.target === e.currentTarget && setConfirmDeleteId(null)}
           >
             <motion.div
-              initial={{ scale: 0.9, opacity: 0 }}
+              initial={{ scale: 0.97, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
-              exit={{ scale: 0.9, opacity: 0 }}
-              className="glass-card"
-              style={{ width: '100%', maxWidth: '380px', padding: '2rem', textAlign: 'center' }}
+              exit={{ scale: 0.97, opacity: 0 }}
+              transition={{ duration: 0.16 }}
+              className="surface-card"
+              style={{ width: '100%', maxWidth: '380px', padding: '1.5rem', boxShadow: 'var(--shadow-dropdown)' }}
             >
-              <div style={{ fontSize: '2.5rem', marginBottom: '1rem' }}>🗑️</div>
-              <h3 style={{ fontSize: '1.1rem', fontWeight: 700, color: 'var(--color-text-primary)', marginBottom: '0.5rem' }}>
-                Delete Session?
+              <div
+                style={{
+                  width: '36px',
+                  height: '36px',
+                  borderRadius: 'var(--radius-sm)',
+                  background: 'rgba(239, 68, 68, 0.1)',
+                  border: '1px solid rgba(239, 68, 68, 0.22)',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  color: 'var(--color-danger)',
+                  marginBottom: '0.875rem',
+                }}
+              >
+                <HiTrash size={17} />
+              </div>
+              <h3
+                style={{
+                  fontSize: '1rem',
+                  fontWeight: 600,
+                  letterSpacing: '-0.02em',
+                  color: 'var(--color-text-primary)',
+                  marginBottom: '0.35rem',
+                }}
+              >
+                Delete session?
               </h3>
-              <p style={{ fontSize: '0.875rem', color: 'var(--color-text-muted)', marginBottom: '1.5rem' }}>
-                This will permanently delete the session and all its questions. This action cannot be undone.
+              <p style={{ fontSize: '0.84rem', color: 'var(--color-text-muted)', marginBottom: '1.25rem', lineHeight: 1.55 }}>
+                This permanently removes the session and all generated questions. This cannot be undone.
               </p>
-              <div style={{ display: 'flex', gap: '0.75rem' }}>
-                <button onClick={() => setConfirmDeleteId(null)} className="btn-ghost" style={{ flex: 1 }}>
+              <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '0.5rem' }}>
+                <button onClick={() => setConfirmDeleteId(null)} className="btn-ghost">
                   Cancel
                 </button>
-                <button onClick={confirmDelete} className="btn-danger" style={{ flex: 1, padding: '0.625rem' }}>
-                  Delete
+                <button onClick={confirmDelete} className="btn-danger" style={{ padding: '0.5rem 1rem' }}>
+                  Delete session
                 </button>
               </div>
             </motion.div>
           </motion.div>
         )}
       </AnimatePresence>
-
-      <style>{`@keyframes spin { to { transform: rotate(360deg); } }`}</style>
     </DashboardLayout>
   );
 };

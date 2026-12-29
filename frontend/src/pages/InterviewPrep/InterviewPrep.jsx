@@ -1,8 +1,7 @@
 import { useState, useEffect, useCallback } from 'react';
 import { useParams } from 'react-router-dom';
-import { motion } from 'framer-motion';
 import toast, { Toaster } from 'react-hot-toast';
-import { HiBookmark } from 'react-icons/hi';
+import { HiBookmark, HiPlus, HiBookOpen } from 'react-icons/hi';
 import DashboardLayout from '../../components/Layouts/DashboardLayout';
 import SpinnerLoader from '../../components/Loader/SpinnerLoader';
 import RoleInfoHeader from './components/RoleInfoHeader';
@@ -25,7 +24,6 @@ const InterviewPrep = () => {
     try {
       const { data } = await axiosInstance.get(API_PATHS.SESSIONS.BY_ID(sessionId));
       setSession(data);
-      // Sort: pinned first, then by creation
       const sorted = [...(data.questions || [])].sort((a, b) => {
         if (a.isPinned === b.isPinned) return 0;
         return a.isPinned ? -1 : 1;
@@ -52,8 +50,8 @@ const InterviewPrep = () => {
         return a.isPinned ? -1 : 1;
       });
       setQuestions(sorted);
-      setVisibleCount(sorted.length); // Show all questions including new ones
-      toast.success('Generated 5 more unique questions! 🚀');
+      setVisibleCount(sorted.length);
+      toast.success('Added 5 new questions.');
     } catch (err) {
       toast.error(err.response?.data?.message || 'Failed to generate more questions');
     } finally {
@@ -66,7 +64,6 @@ const InterviewPrep = () => {
       const updated = prev.map((q) =>
         q._id === questionId ? { ...q, isPinned: !q.isPinned } : q
       );
-      // Re-sort after toggle
       return [...updated].sort((a, b) => {
         if (a.isPinned === b.isPinned) return 0;
         return a.isPinned ? -1 : 1;
@@ -82,9 +79,18 @@ const InterviewPrep = () => {
   if (loading) {
     return (
       <DashboardLayout>
-        <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', minHeight: '60vh', gap: '1rem' }}>
-          <SpinnerLoader size={48} />
-          <p style={{ color: 'var(--color-text-muted)', fontSize: '0.9rem' }}>Loading your session...</p>
+        <div
+          style={{
+            display: 'flex',
+            flexDirection: 'column',
+            alignItems: 'center',
+            justifyContent: 'center',
+            minHeight: '55vh',
+            gap: '0.75rem',
+          }}
+        >
+          <SpinnerLoader size={28} />
+          <p style={{ color: 'var(--color-text-muted)', fontSize: '0.85rem' }}>Loading session...</p>
         </div>
       </DashboardLayout>
     );
@@ -92,28 +98,39 @@ const InterviewPrep = () => {
 
   return (
     <DashboardLayout>
-      <Toaster position="top-right" toastOptions={{ style: { background: '#16162a', color: '#f0f0ff', border: '1px solid rgba(99,102,241,0.2)' } }} />
+      <Toaster
+        position="top-right"
+        toastOptions={{
+          style: {
+            background: 'var(--color-toast-bg)',
+            color: 'var(--color-toast-text)',
+            border: '1px solid var(--color-border)',
+            fontSize: '0.85rem',
+          },
+        }}
+      />
 
-      {/* Session header */}
       <RoleInfoHeader session={session} />
 
-      {/* Pinned Questions Section */}
+      {/* Pinned Questions */}
       {pinnedQuestions.length > 0 && (
-        <section style={{ marginBottom: '2.5rem' }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '0.625rem', marginBottom: '1rem' }}>
-            <HiBookmark size={18} color="var(--color-warning)" />
-            <h2 style={{ fontSize: '1rem', fontWeight: 700, color: 'var(--color-text-primary)' }}>
-              Pinned Questions
-            </h2>
-            <span
-              className="badge badge-warning"
-              style={{ background: 'rgba(245,158,11,0.15)', color: '#fcd34d', border: '1px solid rgba(245,158,11,0.3)' }}
+        <section style={{ marginBottom: '2.25rem' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '0.75rem' }}>
+            <HiBookmark size={15} color="var(--color-warning)" />
+            <h2
+              style={{
+                fontSize: '0.875rem',
+                fontWeight: 600,
+                letterSpacing: '-0.01em',
+                color: 'var(--color-text-primary)',
+              }}
             >
-              {pinnedQuestions.length}
-            </span>
+              Pinned
+            </h2>
+            <span className="badge badge-warning font-mono">{pinnedQuestions.length}</span>
           </div>
 
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
             {pinnedQuestions.map((q, i) => (
               <QuestionCard key={q._id} question={q} index={i} onPinToggle={handlePinToggle} />
             ))}
@@ -121,44 +138,67 @@ const InterviewPrep = () => {
         </section>
       )}
 
-      {/* All Questions Section */}
+      {/* All Questions */}
       <section>
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '1rem', flexWrap: 'wrap', gap: '0.5rem' }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '0.625rem' }}>
-            <span style={{ fontSize: '1.25rem' }}>📚</span>
-            <h2 style={{ fontSize: '1rem', fontWeight: 700, color: 'var(--color-text-primary)' }}>
-              All Questions
+        <div
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            marginBottom: '0.75rem',
+            flexWrap: 'wrap',
+            gap: '0.5rem',
+          }}
+        >
+          <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+            <HiBookOpen size={15} color="var(--color-text-muted)" />
+            <h2
+              style={{
+                fontSize: '0.875rem',
+                fontWeight: 600,
+                letterSpacing: '-0.01em',
+                color: 'var(--color-text-primary)',
+              }}
+            >
+              All questions
             </h2>
-            <span className="badge badge-primary">{allQuestions.length}</span>
+            <span className="badge badge-primary font-mono">{allQuestions.length}</span>
           </div>
-          <p style={{ fontSize: '0.8rem', color: 'var(--color-text-muted)' }}>
-            Click a question to expand the answer • 💡 for AI explanation • 📌 to pin
+          <p style={{ fontSize: '0.75rem', color: 'var(--color-text-muted)' }}>
+            Select a row to reveal the answer, request a deep breakdown, or pin it.
           </p>
         </div>
 
         {allQuestions.length === 0 ? (
-          <div className="glass-card" style={{ padding: '3rem', textAlign: 'center' }}>
-            <div style={{ fontSize: '2.5rem', marginBottom: '0.75rem' }}>🤖</div>
-            <p style={{ color: 'var(--color-text-muted)', fontSize: '0.9rem' }}>
-              No questions generated yet. The AI may have encountered an issue.
+          <div className="surface-card" style={{ padding: '3rem 1.5rem', textAlign: 'center' }}>
+            <p style={{ color: 'var(--color-text-muted)', fontSize: '0.875rem' }}>
+              No questions generated yet for this session.
             </p>
           </div>
         ) : (
           <>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
               {visibleQuestions.map((q, i) => (
                 <QuestionCard key={q._id} question={q} index={i} onPinToggle={handlePinToggle} />
               ))}
             </div>
 
-            <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '1rem', marginTop: '2rem' }}>
+            <div
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                gap: '0.625rem',
+                flexWrap: 'wrap',
+                marginTop: '1.75rem',
+              }}
+            >
               {hasMore && (
                 <button
                   onClick={() => setVisibleCount((n) => n + QUESTIONS_PER_PAGE)}
                   className="btn-ghost"
-                  style={{ width: 'fit-content' }}
                 >
-                  Load More Questions ({allQuestions.length - visibleCount} remaining)
+                  Show more ({allQuestions.length - visibleCount} left)
                 </button>
               )}
 
@@ -166,25 +206,26 @@ const InterviewPrep = () => {
                 onClick={handleGenerateMore}
                 disabled={generatingMore}
                 className="btn-primary"
-                style={{
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  gap: '0.5rem',
-                  padding: '0.75rem 2rem',
-                  borderRadius: '999px',
-                  fontWeight: 700,
-                  boxShadow: 'var(--shadow-glow)',
-                  opacity: generatingMore ? 0.7 : 1,
-                  cursor: generatingMore ? 'not-allowed' : 'pointer',
-                }}
               >
                 {generatingMore ? (
                   <>
-                    <div style={{ width: '16px', height: '16px', border: '2px solid rgba(255,255,255,0.3)', borderTop: '2px solid white', borderRadius: '50%', animation: 'spin 0.8s linear infinite' }} />
-                    Generating 5 More Questions...
+                    <div
+                      style={{
+                        width: '13px',
+                        height: '13px',
+                        border: '2px solid rgba(128,128,128,0.35)',
+                        borderTop: '2px solid currentColor',
+                        borderRadius: '50%',
+                        animation: 'spin 0.7s linear infinite',
+                      }}
+                    />
+                    Generating 5 questions...
                   </>
                 ) : (
-                  <>🤖 Generate 5 More AI Questions</>
+                  <>
+                    <HiPlus size={15} />
+                    Generate 5 more
+                  </>
                 )}
               </button>
             </div>

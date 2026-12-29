@@ -35,64 +35,59 @@ const ProfilePhotoSelector = ({ name = '', imageUrl, onImageChange }) => {
   };
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '0.75rem' }}>
+    <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '0.5rem' }}>
       <div
         onClick={() => inputRef.current?.click()}
         style={{
           position: 'relative',
-          width: '100px',
-          height: '100px',
+          width: '80px',
+          height: '80px',
           borderRadius: '50%',
           cursor: 'pointer',
-          border: '2px solid var(--color-border)',
+          border: '1px solid var(--color-border-hover)',
           overflow: 'hidden',
-          background: preview ? 'transparent' : 'rgba(99,102,241,0.1)',
+          background: 'var(--color-bg-elevated)',
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
           transition: 'border-color var(--transition-fast)',
         }}
         onMouseEnter={(e) => {
-          e.currentTarget.style.borderColor = 'var(--color-primary)';
+          e.currentTarget.style.borderColor = 'var(--color-border-strong)';
           e.currentTarget.querySelector('.overlay').style.opacity = '1';
         }}
         onMouseLeave={(e) => {
-          e.currentTarget.style.borderColor = 'var(--color-border)';
+          e.currentTarget.style.borderColor = 'var(--color-border-hover)';
           e.currentTarget.querySelector('.overlay').style.opacity = '0';
         }}
       >
         {preview ? (
           <img src={preview} alt="Profile" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+        ) : name ? (
+          <span style={{ fontSize: '1.5rem', fontWeight: 600, color: 'var(--color-text-primary)' }}>
+            {getInitials(name)}
+          </span>
         ) : (
-          <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '4px' }}>
-            {name ? (
-              <span style={{ fontSize: '2rem', fontWeight: 700, color: 'var(--color-primary-light)' }}>
-                {getInitials(name)}
-              </span>
-            ) : (
-              <HiUser size={36} color="var(--color-text-muted)" />
-            )}
-          </div>
+          <HiUser size={28} color="var(--color-text-muted)" />
         )}
 
-        {/* Hover overlay */}
         <div
           className="overlay"
           style={{
             position: 'absolute',
             inset: 0,
-            background: 'rgba(0,0,0,0.5)',
+            background: 'rgba(0,0,0,0.6)',
             display: 'flex',
             flexDirection: 'column',
             alignItems: 'center',
             justifyContent: 'center',
-            gap: '4px',
+            gap: '2px',
             opacity: 0,
             transition: 'opacity var(--transition-fast)',
           }}
         >
-          <HiCamera size={20} color="white" />
-          <span style={{ fontSize: '0.65rem', color: 'white', fontWeight: 500 }}>Change</span>
+          <HiCamera size={16} color="white" />
+          <span style={{ fontSize: '0.625rem', color: 'white', fontWeight: 500 }}>Upload</span>
         </div>
       </div>
 
@@ -101,12 +96,11 @@ const ProfilePhotoSelector = ({ name = '', imageUrl, onImageChange }) => {
           type="button"
           onClick={handleRemove}
           style={{
-            fontSize: '0.75rem',
+            fontSize: '0.72rem',
             color: 'var(--color-danger)',
             background: 'none',
             border: 'none',
             cursor: 'pointer',
-            textDecoration: 'underline',
           }}
         >
           Remove photo
@@ -122,8 +116,8 @@ const ProfilePhotoSelector = ({ name = '', imageUrl, onImageChange }) => {
         id="profile-photo-input"
       />
 
-      <p style={{ fontSize: '0.72rem', color: 'var(--color-text-muted)', textAlign: 'center' }}>
-        Click to upload a photo (max 2MB)
+      <p style={{ fontSize: '0.72rem', color: 'var(--color-text-muted)' }}>
+        Optional profile photo (max 2MB)
       </p>
     </div>
   );

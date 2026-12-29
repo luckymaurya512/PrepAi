@@ -51,7 +51,7 @@ const SignUp = () => {
         profileImageUrl: profileImage || null,
       });
       login(data);
-      toast.success('Welcome aboard! Account created.');
+      toast.success('Account created.');
       navigate('/dashboard');
     } catch (err) {
       const errorMsg =
@@ -74,56 +74,71 @@ const SignUp = () => {
         alignItems: 'center',
         justifyContent: 'center',
         background: 'var(--color-bg)',
-        backgroundImage: 'var(--gradient-hero)',
         padding: '2rem 1rem',
+        position: 'relative',
       }}
     >
-      <Toaster position="top-right" toastOptions={{ style: { background: '#16162a', color: '#f0f0ff', border: '1px solid rgba(99,102,241,0.2)' } }} />
+      <div
+        className="bg-grid"
+        style={{ position: 'absolute', inset: 0, opacity: 0.4, pointerEvents: 'none' }}
+      />
+      <Toaster
+        position="top-right"
+        toastOptions={{
+          style: {
+            background: 'var(--color-toast-bg)',
+            color: 'var(--color-toast-text)',
+            border: '1px solid var(--color-border)',
+            fontSize: '0.85rem',
+          },
+        }}
+      />
 
       <motion.div
-        initial={{ opacity: 0, y: 24 }}
+        initial={{ opacity: 0, y: 12 }}
         animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.4 }}
-        className="glass-card"
-        style={{ width: '100%', maxWidth: '440px', padding: '2.5rem 2rem' }}
+        transition={{ duration: 0.3, ease: [0.2, 0, 0, 1] }}
+        className="surface-card"
+        style={{ width: '100%', maxWidth: '410px', padding: '2rem', position: 'relative' }}
       >
-        {/* Header */}
-        <div style={{ textAlign: 'center', marginBottom: '2rem' }}>
-          <img
-            src={logo}
-            alt="PrepAI Logo"
+        <div style={{ marginBottom: '1.5rem' }}>
+          <Link to="/" style={{ display: 'inline-flex', alignItems: 'center', gap: '0.5rem', textDecoration: 'none', marginBottom: '1.25rem' }}>
+            <img src={logo} alt="PrepAI" style={{ width: '26px', height: '26px', objectFit: 'contain', borderRadius: '6px' }} />
+            <span style={{ fontWeight: 600, fontSize: '0.92rem', color: 'var(--color-text-primary)', letterSpacing: '-0.02em' }}>
+              PrepAI
+            </span>
+          </Link>
+          <h1
             style={{
-              width: '48px',
-              height: '48px',
-              objectFit: 'contain',
-              margin: '0 auto 1rem',
+              fontSize: '1.35rem',
+              fontWeight: 600,
+              letterSpacing: '-0.03em',
+              color: 'var(--color-text-primary)',
+              marginBottom: '0.3rem',
             }}
-          />
-          <h1 style={{ fontSize: '1.5rem', fontWeight: 800, color: 'var(--color-text-primary)', marginBottom: '0.5rem' }}>
-            Create Account
+          >
+            Create account
           </h1>
-          <p style={{ fontSize: '0.9rem', color: 'var(--color-text-muted)' }}>
-            Start your AI-powered interview prep
+          <p style={{ fontSize: '0.85rem', color: 'var(--color-text-muted)' }}>
+            Set up your workspace for technical interview prep.
           </p>
         </div>
 
-        {/* Profile photo */}
         <ProfilePhotoSelector
           name={form.name}
           imageUrl={profileImage}
           onImageChange={setProfileImage}
         />
 
-        {/* Form */}
-        <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '1rem', marginTop: '1.5rem' }}>
+        <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '0.9rem', marginTop: '1.25rem' }}>
           <Input
-            label="Full Name"
+            label="Full name"
             id="name"
             name="name"
             type="text"
             value={form.name}
             onChange={handleChange}
-            placeholder="John Doe"
+            placeholder="Alex Rivera"
             required
             error={errors.name}
             autoComplete="name"
@@ -135,7 +150,7 @@ const SignUp = () => {
             type="email"
             value={form.email}
             onChange={handleChange}
-            placeholder="john@example.com"
+            placeholder="you@company.com"
             required
             error={errors.email}
             autoComplete="email"
@@ -153,7 +168,7 @@ const SignUp = () => {
             autoComplete="new-password"
           />
           <Input
-            label="Confirm Password"
+            label="Confirm password"
             id="confirmPassword"
             name="confirmPassword"
             type="password"
@@ -169,15 +184,15 @@ const SignUp = () => {
             type="submit"
             className="btn-primary"
             disabled={loading}
-            style={{ marginTop: '0.5rem', padding: '0.75rem', fontSize: '0.95rem', opacity: loading ? 0.7 : 1, cursor: loading ? 'not-allowed' : 'pointer' }}
+            style={{ marginTop: '0.375rem', padding: '0.65rem', width: '100%' }}
           >
-            {loading ? 'Creating Account...' : 'Create Account'}
+            {loading ? 'Creating account...' : 'Create account'}
           </button>
         </form>
 
-        <p style={{ textAlign: 'center', fontSize: '0.875rem', color: 'var(--color-text-muted)', marginTop: '1.5rem' }}>
+        <p style={{ textAlign: 'center', fontSize: '0.8125rem', color: 'var(--color-text-muted)', marginTop: '1.5rem' }}>
           Already have an account?{' '}
-          <Link to="/login" style={{ color: 'var(--color-primary-light)', fontWeight: 600, textDecoration: 'none' }}>
+          <Link to="/login" style={{ color: 'var(--color-text-primary)', fontWeight: 500, textDecoration: 'underline', textUnderlineOffset: '3px' }}>
             Sign in
           </Link>
         </p>

@@ -1,69 +1,50 @@
-const SummaryCard = ({ icon, title, value, subtitle, color = 'var(--color-primary)' }) => {
+const SummaryCard = ({ icon, title, value, subtitle }) => {
   return (
     <div
-      className="glass-card"
+      className="surface-card"
       style={{
-        padding: '1.5rem',
+        padding: '1.125rem 1.25rem',
         display: 'flex',
-        alignItems: 'center',
-        gap: '1.25rem',
-        overflow: 'hidden',
-        position: 'relative',
+        flexDirection: 'column',
+        gap: '0.5rem',
       }}
     >
-      {/* Background orb */}
-      <div
-        style={{
-          position: 'absolute',
-          top: '-20px',
-          right: '-20px',
-          width: '80px',
-          height: '80px',
-          borderRadius: '50%',
-          background: `${color}15`,
-          filter: 'blur(20px)',
-          pointerEvents: 'none',
-        }}
-      />
-
-      {/* Icon */}
-      <div
-        style={{
-          width: '56px',
-          height: '56px',
-          borderRadius: 'var(--radius-md)',
-          background: `${color}15`,
-          border: `1px solid ${color}30`,
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          fontSize: '1.5rem',
-          flexShrink: 0,
-        }}
-      >
-        {icon}
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+        <span
+          style={{
+            fontSize: '0.78rem',
+            color: 'var(--color-text-muted)',
+            fontWeight: 500,
+            letterSpacing: '-0.01em',
+          }}
+        >
+          {title}
+        </span>
+        <span style={{ color: 'var(--color-text-muted)', display: 'flex', alignItems: 'center' }}>
+          {icon}
+        </span>
       </div>
 
-      {/* Content */}
-      <div>
-        <p style={{ fontSize: '0.78rem', color: 'var(--color-text-muted)', marginBottom: '0.25rem', fontWeight: 500 }}>
-          {title}
-        </p>
-        <p
+      <div style={{ display: 'flex', alignItems: 'baseline', gap: '0.5rem' }}>
+        <span
           style={{
             fontSize: '1.75rem',
-            fontWeight: 800,
-            color: color,
-            lineHeight: 1,
-            marginBottom: '0.25rem',
+            fontWeight: 600,
+            letterSpacing: '-0.03em',
+            color: 'var(--color-text-primary)',
+            lineHeight: 1.1,
+            fontVariantNumeric: 'tabular-nums',
           }}
         >
           {value}
-        </p>
-        {subtitle && (
-          <p style={{ fontSize: '0.75rem', color: 'var(--color-text-muted)' }}>{subtitle}</p>
-        )}
+        </span>
       </div>
+
+      {subtitle && (
+        <p style={{ fontSize: '0.75rem', color: 'var(--color-text-muted)' }}>
+          {subtitle}
+        </p>
+      )}
     </div>
   );
 };

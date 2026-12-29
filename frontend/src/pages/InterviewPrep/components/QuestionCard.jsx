@@ -28,6 +28,7 @@ const QuestionCard = ({ question, index, onPinToggle }) => {
 
   const handleExplain = async (e) => {
     e.stopPropagation();
+    if (!isOpen) setIsOpen(true);
     if (explanation) {
       setShowExplanation((v) => !v);
       return;
@@ -48,52 +49,50 @@ const QuestionCard = ({ question, index, onPinToggle }) => {
     }
   };
 
+  const displayNum = String(index + 1).padStart(2, '0');
+
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 16 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ delay: index * 0.04, duration: 0.3 }}
-      className="glass-card"
-      style={{ overflow: 'hidden' }}
+    <div
+      className="surface-card"
+      style={{
+        overflow: 'hidden',
+        borderColor: isOpen ? 'var(--color-border-hover)' : 'var(--color-border)',
+      }}
     >
       {/* Question Header */}
       <div
         onClick={() => setIsOpen((v) => !v)}
         style={{
-          padding: '1.25rem 1.5rem',
+          padding: '1rem 1.25rem',
           display: 'flex',
           alignItems: 'flex-start',
-          gap: '1rem',
+          gap: '0.875rem',
           cursor: 'pointer',
           userSelect: 'none',
+          background: isOpen ? 'var(--color-bg-elevated)' : 'transparent',
+          transition: 'background-color var(--transition-fast)',
         }}
       >
-        {/* Question number */}
-        <div
+        <span
+          className="font-mono"
           style={{
-            minWidth: '28px',
-            height: '28px',
-            borderRadius: '50%',
-            background: 'var(--gradient-primary)',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            fontSize: '0.72rem',
-            fontWeight: 700,
-            color: 'white',
-            flexShrink: 0,
-            marginTop: '1px',
+            fontSize: '0.75rem',
+            fontWeight: 500,
+            color: isOpen ? 'var(--color-text-primary)' : 'var(--color-text-muted)',
+            marginTop: '3px',
+            minWidth: '22px',
+            fontVariantNumeric: 'tabular-nums',
           }}
         >
-          {index + 1}
-        </div>
+          {displayNum}
+        </span>
 
-        {/* Question text */}
         <p
           style={{
             flex: 1,
-            fontSize: '0.95rem',
-            fontWeight: 600,
+            fontSize: '0.92rem',
+            fontWeight: 500,
+            letterSpacing: '-0.01em',
             color: 'var(--color-text-primary)',
             lineHeight: 1.5,
           }}
@@ -102,140 +101,166 @@ const QuestionCard = ({ question, index, onPinToggle }) => {
         </p>
 
         {/* Actions */}
-        <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', flexShrink: 0 }}>
-          {/* Explain button */}
+        <div style={{ display: 'flex', alignItems: 'center', gap: '0.35rem', flexShrink: 0 }}>
           <button
             onClick={handleExplain}
-            title="Get AI explanation"
+            title="Deep explanation"
+            aria-label="Deep explanation"
             style={{
-              background: explanation ? 'rgba(6,182,212,0.15)' : 'rgba(255,255,255,0.04)',
-              border: explanation ? '1px solid rgba(6,182,212,0.3)' : '1px solid var(--color-border)',
-              color: explanation ? '#67e8f9' : 'var(--color-text-muted)',
+              background: showExplanation ? 'var(--color-bg-hover)' : 'transparent',
+              border: '1px solid',
+              borderColor: showExplanation ? 'var(--color-border-strong)' : 'var(--color-border)',
+              color: showExplanation ? 'var(--color-text-primary)' : 'var(--color-text-muted)',
               borderRadius: 'var(--radius-sm)',
-              padding: '0.35rem',
+              width: '28px',
+              height: '28px',
               cursor: 'pointer',
               display: 'flex',
               alignItems: 'center',
+              justifyContent: 'center',
               transition: 'all var(--transition-fast)',
             }}
           >
-            <HiLightBulb size={16} />
+            <HiLightBulb size={14} />
           </button>
 
-          {/* Pin button */}
           <button
             onClick={handleTogglePin}
             disabled={pinLoading}
             title={question.isPinned ? 'Unpin question' : 'Pin question'}
+            aria-label={question.isPinned ? 'Unpin question' : 'Pin question'}
             style={{
-              background: question.isPinned ? 'rgba(245,158,11,0.15)' : 'rgba(255,255,255,0.04)',
-              border: question.isPinned ? '1px solid rgba(245,158,11,0.3)' : '1px solid var(--color-border)',
-              color: question.isPinned ? '#fcd34d' : 'var(--color-text-muted)',
+              background: question.isPinned ? 'rgba(245, 158, 11, 0.1)' : 'transparent',
+              border: '1px solid',
+              borderColor: question.isPinned ? 'rgba(245, 158, 11, 0.3)' : 'var(--color-border)',
+              color: question.isPinned ? 'var(--color-warning)' : 'var(--color-text-muted)',
               borderRadius: 'var(--radius-sm)',
-              padding: '0.35rem',
+              width: '28px',
+              height: '28px',
               cursor: 'pointer',
               display: 'flex',
               alignItems: 'center',
+              justifyContent: 'center',
               transition: 'all var(--transition-fast)',
               opacity: pinLoading ? 0.5 : 1,
             }}
           >
-            <HiBookmark size={16} />
+            <HiBookmark size={14} />
           </button>
 
-          {/* Expand chevron */}
           <div
             style={{
+              width: '24px',
+              height: '28px',
               color: 'var(--color-text-muted)',
               transform: isOpen ? 'rotate(180deg)' : 'rotate(0)',
-              transition: 'transform var(--transition-normal)',
+              transition: 'transform var(--transition-fast)',
               display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
             }}
           >
-            <HiChevronDown size={20} />
+            <HiChevronDown size={17} />
           </div>
         </div>
       </div>
 
-      {/* Answer section */}
-      <AnimatePresence>
+      {/* Expandable Answer */}
+      <AnimatePresence initial={false}>
         {isOpen && (
           <motion.div
             initial={{ height: 0, opacity: 0 }}
             animate={{ height: 'auto', opacity: 1 }}
             exit={{ height: 0, opacity: 0 }}
-            transition={{ duration: 0.3, ease: [0.4, 0, 0.2, 1] }}
+            transition={{ duration: 0.22, ease: [0.2, 0, 0, 1] }}
             style={{ overflow: 'hidden' }}
           >
             <div
               style={{
-                padding: '1.25rem 1.5rem',
+                padding: '1.125rem 1.25rem 1.25rem 3.5rem',
                 borderTop: '1px solid var(--color-border)',
-                background: 'rgba(99, 102, 241, 0.03)',
+                background: 'var(--color-bg-card)',
               }}
             >
               <div
                 style={{
                   display: 'flex',
                   alignItems: 'center',
-                  gap: '0.5rem',
-                  marginBottom: '0.75rem',
+                  gap: '0.35rem',
+                  marginBottom: '0.5rem',
                 }}
               >
-                <HiCheck size={16} color="var(--color-success)" />
-                <span style={{ fontSize: '0.8rem', fontWeight: 600, color: 'var(--color-success)' }}>
+                <HiCheck size={13} color="var(--color-success)" />
+                <span
+                  className="font-mono"
+                  style={{
+                    fontSize: '0.7rem',
+                    fontWeight: 600,
+                    color: 'var(--color-text-muted)',
+                    textTransform: 'uppercase',
+                    letterSpacing: '0.06em',
+                  }}
+                >
                   Answer
                 </span>
               </div>
               <AIResponseRenderer content={question.answer} />
             </div>
 
-            {/* AI Explanation section */}
-            <AnimatePresence>
+            {/* Deep Explanation */}
+            <AnimatePresence initial={false}>
               {showExplanation && (
                 <motion.div
                   initial={{ height: 0, opacity: 0 }}
                   animate={{ height: 'auto', opacity: 1 }}
                   exit={{ height: 0, opacity: 0 }}
-                  transition={{ duration: 0.3 }}
+                  transition={{ duration: 0.22 }}
                   style={{ overflow: 'hidden' }}
                 >
                   <div
                     style={{
-                      padding: '1.25rem 1.5rem',
+                      padding: '1.125rem 1.25rem 1.25rem 3.5rem',
                       borderTop: '1px solid var(--color-border)',
-                      background: 'rgba(6, 182, 212, 0.03)',
+                      background: 'var(--color-bg-subtle)',
                     }}
                   >
                     <div
                       style={{
                         display: 'flex',
                         alignItems: 'center',
-                        gap: '0.5rem',
-                        marginBottom: '0.75rem',
+                        gap: '0.35rem',
+                        marginBottom: '0.5rem',
                       }}
                     >
-                      <HiLightBulb size={16} color="#67e8f9" />
-                      <span style={{ fontSize: '0.8rem', fontWeight: 600, color: '#67e8f9' }}>
-                        AI Deep Explanation
+                      <HiLightBulb size={13} color="var(--color-text-secondary)" />
+                      <span
+                        className="font-mono"
+                        style={{
+                          fontSize: '0.7rem',
+                          fontWeight: 600,
+                          color: 'var(--color-text-muted)',
+                          textTransform: 'uppercase',
+                          letterSpacing: '0.06em',
+                        }}
+                      >
+                        Deep explanation
                       </span>
                     </div>
                     {loadingExplanation ? (
-                      <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', padding: '0.5rem 0' }}>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '0.625rem', padding: '0.4rem 0' }}>
                         <div
                           style={{
-                            width: '18px',
-                            height: '18px',
-                            border: '2px solid rgba(6,182,212,0.2)',
-                            borderTop: '2px solid #67e8f9',
+                            width: '14px',
+                            height: '14px',
+                            border: '2px solid var(--color-border)',
+                            borderTop: '2px solid var(--color-text-primary)',
                             borderRadius: '50%',
-                            animation: 'spin 0.8s linear infinite',
+                            animation: 'spin 0.7s linear infinite',
                           }}
                         />
-                        <span style={{ fontSize: '0.85rem', color: 'var(--color-text-muted)' }}>
+                        <span style={{ fontSize: '0.82rem', color: 'var(--color-text-muted)' }}>
                           Generating explanation...
                         </span>
-                        <style>{`@keyframes spin { to { transform: rotate(360deg); } }`}</style>
                       </div>
                     ) : (
                       <AIResponseRenderer content={explanation} />
@@ -247,7 +272,7 @@ const QuestionCard = ({ question, index, onPinToggle }) => {
           </motion.div>
         )}
       </AnimatePresence>
-    </motion.div>
+    </div>
   );
 };
 
